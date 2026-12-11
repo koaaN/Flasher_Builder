@@ -5,7 +5,7 @@ on:
       tag:
         description: Release version (v1.0.0)
         required: true
-        default: v1.0.14
+        default: v1.0.15
 permissions:
   contents: read
 concurrency:
@@ -66,7 +66,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - name: Build native fastzip packer
         run: |
-          cargo build --release --manifest-path tools/fastzip/Cargo.toml
+          cargo test --locked --manifest-path tools/fastzip/Cargo.toml
+          cargo build --locked --release --manifest-path tools/fastzip/Cargo.toml
           mkdir -p fastzip
           if [ "${{ matrix.platform }}" = "windows" ]; then
             cp tools/fastzip/target/release/fastzip.exe fastzip/fastzip.exe

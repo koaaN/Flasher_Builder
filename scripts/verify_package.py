@@ -29,13 +29,14 @@ def main():
         worker = project / ('FlasherBuilderWorker' + exe)
         app = project / ('FlasherBuilder' + exe)
         aria = project / 'tools/aria2' / ('aria2c' + exe)
+        fastzip = project / 'fastzip' / ('fastzip' + exe)
         environment = os.environ | {'QT_QPA_PLATFORM': 'offscreen', 'PYTHONUTF8': '1'}
         environment.pop('PYTHONPATH', None); environment.pop('PYTHONHOME', None)
         if sys.platform == 'win32':
             # Prove the frozen app works without runner Python, Git Bash, or WSL on PATH.
             windows = Path(os.environ['SystemRoot'])
             environment['PATH'] = str(windows / 'System32') + os.pathsep + str(windows)
-        for command in ([str(aria), '--version'], [str(worker), '--check'],
+        for command in ([str(aria), '--version'], [str(fastzip), '--version'], [str(worker), '--check'],
                         [str(app), '--smoke-test', '--test-output', str(root / 'smoke')]):
             result = subprocess.run(command, cwd=project, env=environment,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180)
@@ -88,7 +89,7 @@ def main():
                       sha256=hashlib.sha256(args.archive.read_bytes()).hexdigest(),
                       native_worker=True, frozen_gui=True, pipeline_passed=True,
                       wsl_required=False, otaripper_version='3.5.0', app_version=smoke['app_version'],
-                      bundled_aria2=True, aria2_version='1.37.0', download_pipeline_passed=True,
+                      bundled_fastzip=True, bundled_aria2=True, aria2_version='1.37.0', download_pipeline_passed=True,
                       anonymous_bloat_download=True, remote_odm_streaming=True, documentation_in_app=True,
                       regional_super_sizes=True, multipart_bloat=True, regional_bloat=True, reconstructed_na=True,
                       x9u_hybrid=True, x9u_abl_choice_required=True, shared_vulnerable_abl=True)
