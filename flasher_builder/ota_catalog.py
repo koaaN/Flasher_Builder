@@ -20,7 +20,7 @@ NA_API = 'https://roms.danielspringer.at/api/na.php'
 TTL = 900
 MAX_RESPONSE = 16 * 1024 * 1024
 DEVICE_NAMES = {
-    'Oneplus 13': 'OP 13', 'Oneplus 13R': 'OP 13R', 'Oneplus 13S': 'OP 13S',
+    'Oneplus 13': 'OP 13', 'Oneplus 12': 'OP 12', 'Oneplus 13R': 'OP 13R', 'Oneplus 13S': 'OP 13S',
     'Oneplus 13T': 'OP 13T', 'Oneplus 15': 'OP 15', 'Oneplus 15R': 'OP 15R',
     'Oneplus 15T': 'OP 15T', 'Oneplus Ace 5': 'OP ACE 5', 'Oneplus Ace 5 Pro': 'OP ACE 5 PRO',
     'Oneplus Ace 6': 'OP ACE 6', 'Oneplus Ace 6T': 'OP ACE 6T',

@@ -802,6 +802,7 @@
     "bloat/X9U/SG_BLOAT/abl-16.0.6.img": "4ad7f1db0c92f0a358e28bf18170a20533011299827d8d9a25cffd2218f1415d",
     "bloat/X9U/TH_BLOAT/abl-16.0.6.img": "4ad7f1db0c92f0a358e28bf18170a20533011299827d8d9a25cffd2218f1415d",
     "bloat/X9U/TW_BLOAT/abl-16.0.6.img": "4ad7f1db0c92f0a358e28bf18170a20533011299827d8d9a25cffd2218f1415d",
-    "bloat/X9U/VN_BLOAT/abl-16.0.6.img": "4ad7f1db0c92f0a358e28bf18170a20533011299827d8d9a25cffd2218f1415d"
+    "bloat/X9U/VN_BLOAT/abl-16.0.6.img": "4ad7f1db0c92f0a358e28bf18170a20533011299827d8d9a25cffd2218f1415d",
+    "bloat/12/OOS_BLOAT/my_preload.img": "e413796aa4b25c4675bf462b5c94d5fccbd1c42ee396acdf0c9bdd711d031c01"
   }
 }

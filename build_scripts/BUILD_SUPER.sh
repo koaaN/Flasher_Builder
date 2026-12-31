@@ -37,6 +37,7 @@ if [[ "$FTYPE" == "SuperHybrid Flasher" ]]; then
     super_src="$script_dir/SuperHybrid Flasher"
     super_dest="$input_dir/SuperHybrid Flasher"
     super_work="$super_dest/Super"
+    cos_here="$super_dest/COS_FILES_HERE"
     oos_here="$super_dest/OOS_FILES_HERE"
   fi
 
@@ -52,6 +53,7 @@ else
     super_src="$script_dir/Super Flasher"
     super_dest="$input_dir/Super Flasher"
     super_work="$super_dest/Super"
+    cos_here="$super_dest/COS_FILES_HERE"
     oos_here="$super_dest/OOS_FILES_HERE"
   fi
 fi
@@ -130,7 +132,7 @@ done
 #-------------------------------------------
 
 echo "Move remaining images into XOS_FILES_HERE"
-if [[ "$REGION" == "CN" ]]; then
+if [[ "$REGION" == "CN" || "${FW_SUBTREE:-}" == "cos_global" ]]; then
   mkdir -p "$cos_here"
   shopt -s dotglob
   if compgen -G "$new_folder/*" >/dev/null; then

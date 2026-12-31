@@ -77,12 +77,12 @@ class Catalog:
     def super_size(self, device, region):
         return self.region_sizes.get(device, (0, 0))[0 if region == 'CN' else 1]
 
-    def selection(self, device, kind, region):
+    def selection(self, device, kind, region, metadata=None):
         dev = self.devices.get(device)
         builder = self.builders.get((kind, dev, region))
         if not builder:
             raise BuildError('This device, flasher type and region combination is unsupported.')
-        subtree = template_subtree(dev, region)
+        subtree = template_subtree(dev, region, metadata)
         template = self.root / 'flasher_scripts' / dev / subtree / ('super' if 'Super' in kind else 'regional')
         if not template.is_dir():
             raise BuildError(f'The workflow lists this combination, but its template is missing: {template}')
@@ -534,6 +534,11 @@ def build(args):
         print('STEP 1/5 • Prepare OTA', flush=True)
         odm_plan = plan_matched_odm(worker, args) if ota_catalog.needs_matched_odm(args.device, args.kind, args.region) else None
         version, payload_size, metadata = prepare_ota(worker, args, 'ota', download / 'OTA.zip')
+        # Android 17 unified OxygenOS into ColorOS. Re-resolve with the OTA
+        # metadata so the same region can use COS instead of the legacy OOS
+        # template for Android 16 and earlier.
+        dev, builder, template = catalog.selection(args.device, args.kind, args.region, metadata)
+        subtree = template_subtree(dev, args.region, metadata)
         if needs_base:
             _, base_size, _ = prepare_ota(worker, args, 'base', download / 'BASE.zip')
             payload_size += base_size
@@ -553,13 +558,13 @@ def build(args):
         else:
             from native_pipeline import stage, build_images
         source = Path(getattr(args, 'bloat_dir', '') or os.environ.get('BLOAT_SOURCE_DIR', str(repo / 'bloat'))).expanduser().resolve()
-        result = stage(worker, assets, job / 'stage', dev, args.kind, args.region, source)
+        result = stage(worker, assets, job / 'stage', dev, args.kind, args.region, source, subtree)
         print('STEP 3/5 • Extract partitions and build flasher', flush=True)
         result = build_images(worker, assets, result, download, dev, args.kind, args.region,
-                              catalog.super_size(dev, args.region), builder, odm)
+                              catalog.super_size(dev, args.region), builder, odm, subtree)
         if not result.is_dir():
             raise BuildError(f'Builder did not create the expected output: {result}')
-        boot_dir = result / image_folder(dev, args.region)
+        boot_dir = result / image_folder(dev, args.region, subtree)
         abl_receipt = None
         if getattr(args, 'vulnerable_abl', False):
             abl_receipt = pack_vulnerable_abl(worker, repo, boot_dir, args.region, source)
