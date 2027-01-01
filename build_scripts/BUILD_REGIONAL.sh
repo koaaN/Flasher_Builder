@@ -35,6 +35,7 @@ if [[ "$FTYPE" == "RegionalHybrid Flasher" ]]; then
     reg_src="$script_dir/RegionalHybrid Flasher"
     reg_dest="$input_dir/RegionalHybrid Flasher"
     oos_here="$reg_dest/OOS_FILES_HERE"
+    [[ "${FW_SUBTREE:-}" == "cos_global" ]] && cos_here="$reg_dest/COS_FILES_HERE"
   fi
 
 else
@@ -92,7 +93,7 @@ fi
 #-------------------------------------------
 
 echo "Move extracted images into XOS_FILES_HERE"
-if [[ "$REGION" == "CN" ]]; then
+if [[ "$REGION" == "CN" || "${FW_SUBTREE:-}" == "cos_global" ]]; then
   mkdir -p "$cos_here"
   shopt -s dotglob
   if compgen -G "$new_folder/*" >/dev/null; then

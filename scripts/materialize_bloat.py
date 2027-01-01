@@ -106,10 +106,11 @@ def selected_paths(manifest, device, kind, region, static_odm=False):
     main = bloat_folder(device, kind, region)
     prefix = f'bloat/{device}/'
     extra = set()
+    op12_hybrid = device == '12' and kind in ('SuperHybrid Flasher', 'RegionalHybrid Flasher')
     if region == 'CN' and device != 'X9U':
-        debloat_folder = 'OOS_BLOAT' if device == '12' and kind == 'SuperHybrid Flasher' else 'GLO_BLOAT'
+        debloat_folder = 'OOS_BLOAT' if op12_hybrid else 'GLO_BLOAT'
         extra.add(prefix + debloat_folder + '/my_preload.img')
-    if device == '12' and kind == 'SuperHybrid Flasher':
+    if op12_hybrid:
         extra.add(prefix + 'ABL/abl_16.0.3.500.img')
     if device == '13' and kind == 'SuperHybrid Flasher' and region != 'CN':
         extra |= {prefix + 'COS_FILES_HERE/' + name + '.img' for name in ('my_region', 'oplusstanvbk')}

@@ -14,15 +14,18 @@ and selects the firmware family from these fields:
   existing `cos` template. This is the ColorOS China build with the
   Chinese-bloat choice and the OOS preload replacement.
 - `android_version >= 17` and `version_name` ending in `(EX01)`: use the
-  `cos_global` template. This is the non-China ColorOS build. Its regional
-  bloat (for example `IN_BLOAT`) is packed into `super.img`; no Chinese-bloat
-  question is shown and Recovery writes the supplied `super.img` directly.
+  `cos_global` template. This is the non-China ColorOS build. No Chinese-bloat
+  question is shown. SuperHybrid packages pack regional bloat (for example
+  `IN_BLOAT`) into `super.img`; RegionalHybrid packages keep it alongside the
+  individual logical images.
 
 The template key is not part of the workflow combinations. The user still
 selects the normal device, flasher type and region; the OTA metadata chooses
 the template. For example, `SuperHybrid Flasher|12|IN` uses the OOS template
 for an Android 16 EX01 OTA and `flasher_scripts/12/cos_global/super` for an
-Android 17 EX01 OTA.
+Android 17 EX01 OTA. `RegionalHybrid Flasher|12|IN` uses the matching
+`flasher_scripts/12/oos/regional` or
+`flasher_scripts/12/cos_global/regional` directory.
 
 ## OP12 template layout
 
@@ -37,13 +40,24 @@ Android 17 EX01 OTA.
   `CPH2573_17.0.0.100(EX01)` full OTA; the same template path is used for
   the other non-CN OP12 regions when their Android 17 OTAs are available.
 
-Both templates require `super.img`. Otaripper's displayed
+`flasher_scripts/12/oos/regional`, `12/cos/regional` and
+`12/cos_global/regional` are the `RegionalHybrid Flasher` templates. Each has
+Windows and Linux fastboot scripts plus a Recovery updater. They do not build
+or require a supplied `super.img`: fastbootd deletes and recreates the OP12
+logical partitions (or flashes `super.img` when one is placed in the package),
+and Recovery extracts the individual logical images to `/sdcard/out`, runs
+`pack_super_regional`, then writes the new super image. The CN template keeps
+the full-Chinese-bloat choice and replaces `my_preload.img` from
+`OOS_FILES_HERE` on No. The OOS and COS Global RegionalHybrid templates have no
+Chinese-bloat question.
+
+The SuperHybrid templates require a supplied `super.img`. Otaripper's displayed
 `OxygenOS/ColorOS Version` is a tool label, not the builder's family
 decision; the metadata fields above select the template.
 
 ## Bootloader access choice
 
-OP12 `SuperHybrid Flasher` packages include the extracted
+OP12 `SuperHybrid Flasher` and `RegionalHybrid Flasher` packages include the extracted
 `ABL_FILES_HERE/abl_16.0.3.500.img` (278528 bytes, SHA-256
 `97f3861d847896d07593977f0540aff1a574ad8d951d774d4361b7bcbe62429a`).
 After the remaining firmware images are flashed, the Windows, Linux and

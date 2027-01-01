@@ -187,20 +187,22 @@ class ReleaseAssetTests(unittest.TestCase):
         paths.append(abl)
         manifest = {'files': {p: 'hash' for p in paths + [
             'bloat/13/GLO_BLOAT/my_company.img', 'bloat/13/GLO_BLOAT/my_preload.img']}}
-        for region in ('GLO', 'EU', 'IN', 'NA'):
-            self.assertEqual(assets.selected_paths(manifest, '12', 'SuperHybrid Flasher', region),
-                             [abl, f'bloat/12/{region}_BLOAT/my_company.img',
-                              f'bloat/12/{region}_BLOAT/my_preload.img'])
-        # CN uses the OOS .305 preload for its debloat path.
-        self.assertEqual(assets.selected_paths(manifest, '12', 'SuperHybrid Flasher', 'CN'),
-                         [abl, 'bloat/12/CN_BLOAT/my_company.img',
-                          'bloat/12/CN_BLOAT/my_preload.img',
-                          'bloat/12/OOS_BLOAT/my_preload.img'])
+        for kind in ('SuperHybrid Flasher', 'RegionalHybrid Flasher'):
+            for region in ('GLO', 'EU', 'IN', 'NA'):
+                self.assertEqual(assets.selected_paths(manifest, '12', kind, region),
+                                 [abl, f'bloat/12/{region}_BLOAT/my_company.img',
+                                  f'bloat/12/{region}_BLOAT/my_preload.img'])
+            # CN uses the OOS .305 preload for its debloat path.
+            self.assertEqual(assets.selected_paths(manifest, '12', kind, 'CN'),
+                             [abl, 'bloat/12/CN_BLOAT/my_company.img',
+                              'bloat/12/CN_BLOAT/my_preload.img',
+                              'bloat/12/OOS_BLOAT/my_preload.img'])
         actual = assets.load_manifest(Path(__file__).resolve().parents[1] / 'bloat/assets-manifest.json')
         alias = 'bloat/12/OOS_BLOAT/my_preload.img'
         self.assertEqual(actual['files'][alias],
                          'e413796aa4b25c4675bf462b5c94d5fccbd1c42ee396acdf0c9bdd711d031c01')
-        self.assertIn(alias, assets.selected_paths(actual, '12', 'SuperHybrid Flasher', 'CN'))
+        for kind in ('SuperHybrid Flasher', 'RegionalHybrid Flasher'):
+            self.assertIn(alias, assets.selected_paths(actual, '12', kind, 'CN'))
 
 
 if __name__ == '__main__':

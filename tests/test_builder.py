@@ -70,7 +70,7 @@ class BuilderTests(unittest.TestCase):
 
     def test_every_workflow_combination_has_assets(self):
         catalog = Catalog()
-        self.assertEqual(len(catalog.builders), 91)
+        self.assertEqual(len(catalog.builders), 96)
         for (kind, dev, region), builder in catalog.builders.items():
             device = next(k for k, v in catalog.devices.items() if v == dev)
             with self.subTest(device=device, kind=kind, region=region):
@@ -84,7 +84,7 @@ class BuilderTests(unittest.TestCase):
     def test_oneplus12_registration_and_oos_template(self):
         catalog = Catalog()
         self.assertEqual(catalog.devices['Oneplus 12'], '12')
-        self.assertEqual(catalog.types('Oneplus 12'), ['SuperHybrid Flasher'])
+        self.assertEqual(catalog.types('Oneplus 12'), ['SuperHybrid Flasher', 'RegionalHybrid Flasher'])
         self.assertEqual(catalog.regions('Oneplus 12', 'SuperHybrid Flasher'),
                          ['GLO', 'EU', 'IN', 'NA', 'CN'])
         self.assertEqual(catalog.selection('Oneplus 12', 'SuperHybrid Flasher', 'CN')[1],
@@ -171,6 +171,12 @@ class BuilderTests(unittest.TestCase):
                          ROOT / 'flasher_scripts/12/cos_global/super')
         self.assertEqual(catalog.selection('Oneplus 12', 'SuperHybrid Flasher', 'IN', older)[2],
                          ROOT / 'flasher_scripts/12/oos/super')
+        self.assertEqual(catalog.selection('Oneplus 12', 'RegionalHybrid Flasher', 'CN', cn)[2],
+                         ROOT / 'flasher_scripts/12/cos/regional')
+        self.assertEqual(catalog.selection('Oneplus 12', 'RegionalHybrid Flasher', 'IN', indian)[2],
+                         ROOT / 'flasher_scripts/12/cos_global/regional')
+        self.assertEqual(catalog.selection('Oneplus 12', 'RegionalHybrid Flasher', 'IN', older)[2],
+                         ROOT / 'flasher_scripts/12/oos/regional')
 
     def test_oneplus12_cos_global_template_has_no_cn_bloat_logic(self):
         template = ROOT / 'flasher_scripts/12/cos_global/super'
@@ -222,6 +228,70 @@ class BuilderTests(unittest.TestCase):
                 self.assertIn('OP12 adaptation by kpgc10kai', recovered)
                 self.assertIn('ABL_FILES_HERE/abl_16.0.3.500.img', recovered)
                 self.assertIn(f'{images}/abl.img', recovered)
+
+    def test_oneplus12_regionalhybrid_templates_cover_all_families(self):
+        catalog = Catalog()
+        self.assertEqual(catalog.regions('Oneplus 12', 'RegionalHybrid Flasher'),
+                         ['GLO', 'EU', 'IN', 'NA', 'CN'])
+        for region in ('GLO', 'EU', 'IN', 'NA', 'CN'):
+            self.assertEqual(catalog.selection('Oneplus 12', 'RegionalHybrid Flasher', region)[1],
+                             'BUILD_REGIONAL.sh')
+        families = {
+            'oos': ('OOS Regional Flasher', 'Regional_Flasher', 'OOS_FILES_HERE'),
+            'cos': ('COS Regional Flasher', 'Regional_Flasher_COS', 'COS_FILES_HERE'),
+            'cos_global': ('COS Global Regional Flasher', 'Regional_Flasher_COS', 'COS_FILES_HERE'),
+        }
+        logical = ('my_bigball', 'my_carrier', 'my_company', 'my_engineering', 'my_heytap',
+                   'my_manifest', 'my_preload', 'my_product', 'my_region', 'my_stock', 'odm',
+                   'product', 'system', 'system_dlkm', 'system_ext', 'vendor', 'vendor_dlkm')
+        for family, (title, stem, folder) in families.items():
+            template = ROOT / 'flasher_scripts/12' / family / 'regional'
+            for relative in (stem + '.bat', stem + '.sh',
+                             'META-INF/com/google/android/update-binary',
+                             'META-INF/com/google/android/updater-script',
+                             'META-INF/com/google/android/helpers/pack_super_regional',
+                             'META-INF/com/google/android/helpers/volprompt'):
+                self.assertTrue((template / relative).is_file(), relative)
+            sh = (template / (stem + '.sh')).read_text(encoding='utf-8')
+            bat = (template / (stem + '.bat')).read_text(encoding='utf-8')
+            self.assertIn(f'Oneplus 12 - {title}', sh)
+            self.assertIn(f'Oneplus 12 - {title}', bat)
+            self.assertIn('OP12 adaptation by kpgc10kai', sh)
+            for text, separator in ((sh, '/'), (bat, '\\')):
+                self.assertNotIn('SuperHybrid package is incomplete', text)
+                self.assertNotIn('system_dlkm_oki', text)
+                self.assertIn('abl.img', text)
+                self.assertIn('abl_16.0.3.500.img', text)
+                self.assertIn('Keep bootloader access by flashing ABL 16.0.3.500?', text)
+                self.assertEqual(text.count('flash super super.img'), 1)
+                if family == 'cos':
+                    self.assertIn('full chinese bloat', text.lower())
+                    self.assertIn(f'my_preload_a OOS_FILES_HERE{separator}my_preload.img', text)
+                else:
+                    self.assertNotIn('chinese bloat', text.lower())
+            self.assertIn('if [[ -f super.img ]]; then', sh)
+            self.assertIn('if exist "super.img" (', bat)
+            self.assertIn('PARTITIONS=(', sh)
+            self.assertIn('set "partitions=', bat)
+            self.assertIn(f'"$FASTBOOT" flash "${{p}}_a" "{folder}/${{p}}.img"', sh)
+            self.assertIn(f'%fastboot% flash %%P_a {folder}\\%%P.img', bat)
+            if family == 'cos_global':
+                self.assertNotIn('OOS_FILES_HERE', sh + bat)
+            updater = (template / 'META-INF/com/google/android/updater-script').read_text(encoding='utf-8')
+            self.assertIn('ABL_FILES_HERE/abl_16.0.3.500.img', updater)
+            self.assertIn('helpers/pack_super_regional', updater)
+            self.assertNotIn('package_extract_file("super.img"', updater)
+            self.assertNotIn('system_dlkm_oki', updater)
+            self.assertIn('if (run_program("/tmp/volprompt") == 0) then', updater)
+            for partition in logical:
+                self.assertIn(f'package_extract_file("{folder}/{partition}.img", "/sdcard/out/{partition}.img")', updater)
+            if family == 'cos':
+                self.assertIn('Do you want full chinese bloat?', updater)
+                self.assertIn('package_extract_file("OOS_FILES_HERE/my_preload.img"', updater)
+            else:
+                self.assertNotIn('chinese bloat', updater.lower())
+            if family == 'cos_global':
+                self.assertNotIn('OOS_FILES_HERE', updater)
 
     def test_ota_validation_rejects_incremental_and_placeholder(self):
         with tempfile.TemporaryDirectory() as folder:

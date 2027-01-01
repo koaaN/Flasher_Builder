@@ -415,6 +415,12 @@ jobs:
           BUILDER_MAP["RegionalHybrid Flasher|15|IN"]="BUILD_REGIONAL"
           BUILDER_MAP["RegionalHybrid Flasher|15|NA"]="BUILD_REGIONAL"
 
+          BUILDER_MAP["RegionalHybrid Flasher|12|GLO"]="BUILD_REGIONAL"
+          BUILDER_MAP["RegionalHybrid Flasher|12|EU"]="BUILD_REGIONAL"
+          BUILDER_MAP["RegionalHybrid Flasher|12|IN"]="BUILD_REGIONAL"
+          BUILDER_MAP["RegionalHybrid Flasher|12|NA"]="BUILD_REGIONAL"
+          BUILDER_MAP["RegionalHybrid Flasher|12|CN"]="BUILD_REGIONAL"
+
           # ===== Regional Flasher =====
           BUILDER_MAP["Regional Flasher|Ace5|CN"]="BUILD_REGIONAL"
 
