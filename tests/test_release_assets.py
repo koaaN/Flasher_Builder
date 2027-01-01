@@ -179,6 +179,31 @@ class ReleaseAssetTests(unittest.TestCase):
         self.assertEqual(assets.selected_paths(manifest, '13T', 'Super Flasher', 'IN'), ['bloat/13T/FIXES/odm.img', 'bloat/13T/IN_BLOAT/my_company.img'])
         self.assertEqual(assets.selected_paths(manifest, '13T', 'Super Flasher', 'CN'), ['bloat/13T/CN_BLOAT/my_preload.img', 'bloat/13T/GLO_BLOAT/my_preload.img'])
 
+    def test_oneplus12_selects_only_its_region_bloat(self):
+        folders = ('CN_BLOAT', 'EU_BLOAT', 'GLO_BLOAT', 'IN_BLOAT', 'NA_BLOAT', 'OOS_BLOAT')
+        paths = [f'bloat/12/{folder}/{name}' for folder in folders
+                 for name in ('my_company.img', 'my_preload.img')]
+        abl = 'bloat/12/ABL/abl_16.0.3.500.img'
+        paths.append(abl)
+        manifest = {'files': {p: 'hash' for p in paths + [
+            'bloat/13/GLO_BLOAT/my_company.img', 'bloat/13/GLO_BLOAT/my_preload.img']}}
+        for kind in ('SuperHybrid Flasher', 'RegionalHybrid Flasher'):
+            for region in ('GLO', 'EU', 'IN', 'NA'):
+                self.assertEqual(assets.selected_paths(manifest, '12', kind, region),
+                                 [abl, f'bloat/12/{region}_BLOAT/my_company.img',
+                                  f'bloat/12/{region}_BLOAT/my_preload.img'])
+            # CN uses the OOS .305 preload for its debloat path.
+            self.assertEqual(assets.selected_paths(manifest, '12', kind, 'CN'),
+                             [abl, 'bloat/12/CN_BLOAT/my_company.img',
+                              'bloat/12/CN_BLOAT/my_preload.img',
+                              'bloat/12/OOS_BLOAT/my_preload.img'])
+        actual = assets.load_manifest(Path(__file__).resolve().parents[1] / 'bloat/assets-manifest.json')
+        alias = 'bloat/12/OOS_BLOAT/my_preload.img'
+        self.assertEqual(actual['files'][alias],
+                         'e413796aa4b25c4675bf462b5c94d5fccbd1c42ee396acdf0c9bdd711d031c01')
+        for kind in ('SuperHybrid Flasher', 'RegionalHybrid Flasher'):
+            self.assertIn(alias, assets.selected_paths(actual, '12', kind, 'CN'))
+
 
 if __name__ == '__main__':
     unittest.main()

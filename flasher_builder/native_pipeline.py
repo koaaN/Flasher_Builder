@@ -30,10 +30,10 @@ def copy_tree(worker, source, destination):
     shutil.copytree(source, destination, copy_function=copy, dirs_exist_ok=True)
 
 
-def stage(worker, assets, destination, dev, kind, region, source):
+def stage(worker, assets, destination, dev, kind, region, source, subtree=None):
     name = kind + (' CN' if region == 'CN' else '')
     result = destination / name
-    template = assets / 'flasher_scripts' / dev / template_subtree(dev, region) / ('super' if 'Super' in kind else 'regional')
+    template = assets / 'flasher_scripts' / dev / (subtree or template_subtree(dev, region)) / ('super' if 'Super' in kind else 'regional')
     copy_tree(worker, template, result)
     if dev == 'X9U' and 'Super' not in kind:
         shutil.rmtree(result / 'META-INF', ignore_errors=True)
@@ -59,9 +59,11 @@ def stage(worker, assets, destination, dev, kind, region, source):
         if len(path.parts) != 4:
             continue  # Legacy nested archival copies are not staging inputs.
         folder = path.parts[-2]
-        if folder == main:
-            output = result / ('Super' if 'Super' in kind else image_folder(dev, region))
-        elif folder == 'GLO_BLOAT' and region == 'CN':
+        if folder == 'ABL':
+            output = result / 'ABL_FILES_HERE'
+        elif folder == main:
+            output = result / ('Super' if 'Super' in kind else image_folder(dev, region, subtree))
+        elif folder in ('GLO_BLOAT', 'OOS_BLOAT') and region == 'CN':
             output = result / 'OOS_FILES_HERE'
         else:
             output = result / 'COS_FILES_HERE'
@@ -124,8 +126,8 @@ def extract(worker, assets, ota, directory, partitions=None, strict=False):
     return image_folders.pop()
 
 
-def build_images(worker, assets, result, download, dev, kind, region, size, builder, odm=None):
-    boot_dir = result / image_folder(dev, region)
+def build_images(worker, assets, result, download, dev, kind, region, size, builder, odm=None, subtree=None):
+    boot_dir = result / image_folder(dev, region, subtree)
     boot_dir.mkdir(parents=True, exist_ok=True)
     super_dir = result / 'Super'
     if builder == 'BUILD_ACE6_OOS.sh':

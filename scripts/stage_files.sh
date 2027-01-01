@@ -177,7 +177,11 @@ mkdir -p "$work_dir"
 
 tpl_dev="$dev"
 
-os_sub="$(get_os_subtree "$dev" "$ftype" "$region")"
+if [[ -n "${FW_SUBTREE:-}" ]]; then
+  os_sub="$FW_SUBTREE"
+else
+  os_sub="$(get_os_subtree "$dev" "$ftype" "$region")"
+fi
 kind="$([[ "$ftype" == *Super* ]] && echo "super" || echo "regional")"
 tpl_base="$root/flasher_scripts/$tpl_dev/$os_sub/$kind"
 
@@ -312,6 +316,14 @@ if [[ "$ftype" =~ Super ]]; then
   [[ "$dev" == "Ace6" && "$ftype" == "SuperHybrid Flasher" && "$region" == "IN" ]] && bloat_folder="OOS_BLOAT"
   echo "Adding bloat"
   copy_bloat_from_folder "$bloat_base" "$bloat_folder" "$super_dir"
+
+fi
+
+if [[ "$dev" == "12" && "$ftype" == *Hybrid* ]]; then
+  abl_here="$work_dir/ABL_FILES_HERE"
+  mkdir -p "$abl_here"
+  echo "Adding OP12 ABL 16.0.3.500"
+  copy_or_download "$bloat_base/ABL" "abl_16.0.3.500" "$abl_here/abl_16.0.3.500.img"
 fi
 
 
@@ -319,12 +331,15 @@ fi
 # CN DEBLOAT (my_preload ONLY)
 # -----------------------------
 
-if [[ "$dev" != "X9U" && "$region" == "CN" ]] && [[ -f "$bloat_base/GLO_BLOAT/my_preload.img" ||
-    -f "$bloat_base/GLO_BLOAT/my_preload.img.gz" || -f "$bloat_base/GLO_BLOAT/my_preload" ]]; then
+preload_folder="GLO_BLOAT"
+[[ "$dev" == "12" && "$ftype" == *Hybrid* ]] && preload_folder="OOS_BLOAT"
+
+if [[ "$dev" != "X9U" && "$region" == "CN" ]] && [[ -f "$bloat_base/$preload_folder/my_preload.img" ||
+    -f "$bloat_base/$preload_folder/my_preload.img.gz" || -f "$bloat_base/$preload_folder/my_preload" ]]; then
   oos_here="$work_dir/OOS_FILES_HERE"
   mkdir -p "$oos_here"
 
-  preload_dir="$bloat_base/GLO_BLOAT"
+  preload_dir="$bloat_base/$preload_folder"
   echo "CN debloat: Copying my_preload from $preload_dir → $oos_here"
   copy_or_download "$preload_dir" "my_preload" "$oos_here/my_preload.img"
 fi
@@ -339,13 +354,17 @@ if [[ "$ftype" == "Regional Flasher" || "$ftype" == "RegionalHybrid Flasher" ]];
   #       OxygenOS BLOAT
   # -----------------------------
   if [[ "$region" != "CN" ]]; then
-    oos_here="$work_dir/OOS_FILES_HERE"
-    [[ "$dev" == "X9U" ]] && oos_here="$work_dir/OTA_FILES_HERE"
-    mkdir -p "$oos_here"
+    if [[ "${FW_SUBTREE:-}" == "cos_global" ]]; then
+      regional_here="$work_dir/COS_FILES_HERE"
+    else
+      regional_here="$work_dir/OOS_FILES_HERE"
+      [[ "$dev" == "X9U" ]] && regional_here="$work_dir/OTA_FILES_HERE"
+    fi
+    mkdir -p "$regional_here"
 
     bloat_folder_oos="$(get_bloat_folder "$dev" "$region")"
 
-    copy_bloat_from_folder "$bloat_base" "$bloat_folder_oos" "$oos_here"
+    copy_bloat_from_folder "$bloat_base" "$bloat_folder_oos" "$regional_here"
   fi
 
   # -----------------------------
@@ -367,10 +386,6 @@ fi
 # ----------------------------
 
 echo "WORK_DIR=$work_dir" >> "$GITHUB_ENV"
-
-
-
-
 
 
 

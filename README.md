@@ -1,6 +1,6 @@
 # Flasher Builder
 
-A local desktop GUI for this repository's firmware build workflow. Select the device, flasher type and region, choose a **full OTA ZIP** or paste its download URL, and click **Build package**. The GUI supports the same 86 combinations as `.github/workflows/build_tools.yml` and filters the choices as you select a device.
+A local desktop GUI for this repository's firmware build workflow. Select the device, flasher type and region, choose a **full OTA ZIP** or paste its download URL, and click **Build package**. The GUI supports the same 96 combinations as `.github/workflows/build_tools.yml` and filters the choices as you select a device.
 
 Open **Documentation** in the sidebar to read this guide inside the app, with formatted headings, code blocks, section navigation and text search. Bundled documentation works offline; web links open in your browser.
 
@@ -51,6 +51,7 @@ URLs are passed as argument arrays, without shell interpolation.
 ## Building a package
 
 - Choose a supported device, flasher type and region. The app selects ColorOS or OxygenOS templates for the device; the region alone does not determine the firmware family.
+- Android 17 and later use ColorOS in both China and other regions. In that case the OTA metadata selects the template: `(CN01)` uses the China ColorOS template and `(EX01)` uses the non-China COS Global template. Android 16 and earlier retain the region-based OOS/COS selection. See [Android 17 unified ColorOS builds](docs/android17-cos.md).
 - Complete **step 2 — Bloat files**: choose a folder containing the required images or click **Download bloat**. The app verifies their sizes and SHA-256 hashes. You can select or download an OTA before this step is complete. **Build package** stays disabled until the required bloat, OTA selections, output folder and any required ODM match are ready.
 - In **step 3**, use **Version catalog**, choose a full OTA ZIP, or enter an HTTP(S) URL. Placeholder and incremental OTA files are rejected.
 - Choose the output folder. **ZIP build** is checked by default; uncheck it to keep the finished flasher folder and skip compression. This choice is remembered between launches. Recovery installation requires a ZIP.

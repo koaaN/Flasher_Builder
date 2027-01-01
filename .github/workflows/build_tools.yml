@@ -9,6 +9,7 @@ on:
         required: true
         options:
           - Oneplus 13
+          - Oneplus 12
           - Oneplus 13R
           - Oneplus 13S
           - Oneplus 13T
@@ -222,6 +223,16 @@ jobs:
           echo "$(printf "%s" "$content" | grep -E '^ota_version=')"
           echo "Parsed OTA version: $numeric"
           echo "OTA_VERSION=$numeric" >> "$GITHUB_ENV"
+          android_version="$(printf "%s" "$content" | sed -n 's/^android_version=//p' | head -n1)"
+          fw_subtree=""
+          if [[ "${{ inputs.device }}" != "OPPO Find X9 Ultra" && "$android_version" =~ ^[0-9]+$ ]] && (( android_version >= 17 )); then
+            case "$val" in
+              *"(CN01)") fw_subtree="cos" ;;
+              *"(EX01)") fw_subtree="cos_global" ;;
+            esac
+          fi
+          echo "FW_SUBTREE=$fw_subtree" >> "$GITHUB_ENV"
+          echo "Firmware subtree: ${fw_subtree:-region-default}"
           
       # ===============================================================================
       # ===============================================================================
@@ -240,6 +251,7 @@ jobs:
           # ----------------------------
           declare -A DEV_MAP=(
             ["Oneplus 13"]="13"
+            ["Oneplus 12"]="12"
             ["Oneplus 13R"]="13R"
             ["Oneplus 13S"]="13S"
             ["Oneplus 13T"]="13T"
@@ -267,6 +279,7 @@ jobs:
           if [[ "$ftype" == "Super Flasher" || "$ftype" == "SuperHybrid Flasher" ]]; then
             declare -A SUPER_SIZE_TABLE=(
               ["13"]="15354134528 15354134528"
+              ["12"]="17179869184 17179869184"
               ["13R"]="14266433536 14266433536"
               ["13S"]="14411628544 14411628544"
               ["13T"]="14956888064 14956888064"
@@ -312,6 +325,11 @@ jobs:
 
           # ===== SuperHybrid Flasher =====
           BUILDER_MAP["SuperHybrid Flasher|13|GLO"]="BUILD_SUPER"
+          BUILDER_MAP["SuperHybrid Flasher|12|GLO"]="BUILD_SUPER"
+          BUILDER_MAP["SuperHybrid Flasher|12|EU"]="BUILD_SUPER"
+          BUILDER_MAP["SuperHybrid Flasher|12|IN"]="BUILD_SUPER"
+          BUILDER_MAP["SuperHybrid Flasher|12|NA"]="BUILD_SUPER"
+          BUILDER_MAP["SuperHybrid Flasher|12|CN"]="BUILD_SUPER"
           BUILDER_MAP["SuperHybrid Flasher|13|EU"]="BUILD_SUPER"
           BUILDER_MAP["SuperHybrid Flasher|13|IN"]="BUILD_SUPER"
           BUILDER_MAP["SuperHybrid Flasher|13|NA"]="BUILD_SUPER"
@@ -396,6 +414,12 @@ jobs:
           BUILDER_MAP["RegionalHybrid Flasher|15|GLO"]="BUILD_REGIONAL"
           BUILDER_MAP["RegionalHybrid Flasher|15|IN"]="BUILD_REGIONAL"
           BUILDER_MAP["RegionalHybrid Flasher|15|NA"]="BUILD_REGIONAL"
+
+          BUILDER_MAP["RegionalHybrid Flasher|12|GLO"]="BUILD_REGIONAL"
+          BUILDER_MAP["RegionalHybrid Flasher|12|EU"]="BUILD_REGIONAL"
+          BUILDER_MAP["RegionalHybrid Flasher|12|IN"]="BUILD_REGIONAL"
+          BUILDER_MAP["RegionalHybrid Flasher|12|NA"]="BUILD_REGIONAL"
+          BUILDER_MAP["RegionalHybrid Flasher|12|CN"]="BUILD_REGIONAL"
 
           # ===== Regional Flasher =====
           BUILDER_MAP["Regional Flasher|Ace5|CN"]="BUILD_REGIONAL"
@@ -525,6 +549,7 @@ jobs:
             esac
             
             case "$dev_disp" in
+              "Oneplus 12")  device_model="12" ;;
               "Oneplus 13")  device_model="13" ;;
               "Oneplus 13R") device_model="13R" ;;
               "Oneplus 13S")  device_model="13S" ;;
